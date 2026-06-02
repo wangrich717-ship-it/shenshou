@@ -646,6 +646,7 @@
     .result-actions {
       grid-column: 1 / -1;
       display: flex; flex-wrap: wrap;
+      justify-content: center;
       gap: 12px; padding-top: 4px;
     }
 
@@ -1035,6 +1036,18 @@
     return `assets/${encodeURIComponent(name)}.png`;
   }
 
+  function buildPowerText(b) {
+    return `你的核心力量是「${b.power}」这不是一个简单的性格标签，而是你在压力、选择和关系里反复显露出的行动模式。很多时候，你会本能地用这种方式保护自己、推进事情、寻找出口。它是你的天赋，也是一种需要被好好安放的能量。`;
+  }
+
+  function buildGuideText(b) {
+    return `${b.guide} 当这只神兽出现在你的结果里，它不是要你立刻变成另一个人，而是在提醒你：你已经拥有某种成熟的内在能力，只是过去可能没有把它当成优势。接下来最适合你的方式，是把这份力量用在具体的选择上，让它进入生活，而不只是停留在想法里。`;
+  }
+
+  function buildShadowText(b) {
+    return `${b.shadow} 这里的提醒不是否定你的力量，而是帮你看见它的另一面。任何天赋走到极端，都会变成消耗；真正稳定的成长，是既承认自己的锋芒，也知道什么时候收回来，什么时候交给时间。`;
+  }
+
   function showResult() {
     let max = Math.max(...scores);
     let candidates = scores.map((v, i) => v === max ? i : -1).filter(i => i >= 0);
@@ -1052,9 +1065,9 @@
     document.getElementById('resultPowerBanner').textContent = b.power;
     document.getElementById('resultStory').textContent = b.story;
     document.getElementById('resultMetaphor').textContent = b.metaphor;
-    document.getElementById('resultPower').textContent = b.power;
-    document.getElementById('resultGuide').textContent = b.guide;
-    document.getElementById('resultShadow').textContent = b.shadow;
+    document.getElementById('resultPower').textContent = buildPowerText(b);
+    document.getElementById('resultGuide').textContent = buildGuideText(b);
+    document.getElementById('resultShadow').textContent = buildShadowText(b);
     show('result');
   }
 
