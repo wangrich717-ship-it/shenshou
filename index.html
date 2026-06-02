@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>神兽测试｜测测你内心藏着的神兽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ========================================
+       ROOT TOKENS — Ink Scroll / 水墨书卷
+    ======================================== */
+    :root {
+      --bg:        #ede5cf;
+      --surface:   rgba(253, 249, 239, 0.96);
+      --surface2:  rgba(250, 244, 230, 0.72);
+      --ink:       #1c1610;
+      --ink2:      #382c1e;
+      --muted:     #7a6448;
+      --dim:       rgba(28, 22, 16, 0.50);
+      --amber:     #7c5e28;
+      --amber-hi:  #a07c38;
+      --amber-lo:  #56401a;
+      --amber-bg:  rgba(100,76,32,0.06);
+      --border:    rgba(80,58,26,0.13);
+      --border-hi: rgba(80,58,26,0.26);
+      --shadow-sm: 0 3px 14px rgba(40,24,8,0.08);
+      --shadow:    0 10px 40px rgba(40,24,8,0.10);
+      --shadow-lg: 0 24px 68px rgba(40,24,8,0.13);
+      --r:         22px;
+      --r-sm:      13px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+      color: var(--ink);
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* ========================================
+       BACKGROUND — warm paper texture
+    ======================================== */
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 75% 55% at 5%   4%,  rgba(180,140,60,0.11) 0%, transparent 55%),
+        radial-gradient(ellipse 65% 50% at 95%  8%,  rgba(60,100,75,0.07)  0%, transparent 52%),
+        radial-gradient(ellipse 80% 55% at 50% 100%, rgba(140,55,35,0.06)  0%, transparent 50%),
+        linear-gradient(165deg, #f4eccf 0%, #e8ddc0 45%, #f2e8ce 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 0;
+      opacity: 0.18;
+      background-image:
+        linear-gradient(rgba(28,20,8,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(28,20,8,0.04) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(ellipse 85% 75% at center, black 20%, transparent 75%);
+    }
+
+    /* ========================================
+       LAYOUT
+    ======================================== */
+    .app {
+      position: relative; z-index: 1;
+      width: min(1040px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 44px 0 88px;
+    }
+
+    /* ========================================
+       TOPBAR
+    ======================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 10.5px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hi);
+      background: var(--ink);
+      display: grid; place-items: center;
+      color: var(--amber-hi);
+      font-size: 13px; font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface2);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+
+    /* ========================================
+       PANEL BASE
+    ======================================== */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      position: relative;
+      backdrop-filter: blur(12px);
+    }
+
+    /* subtle inset top line — like a ruled paper header */
+    .panel::before {
+      content: "";
+      position: absolute; top: 0; left: 5%; right: 5%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(100,76,32,0.18) 30%, rgba(100,76,32,0.18) 70%, transparent);
+      pointer-events: none;
+    }
+    .panel::after { content: none; }
+
+    /* ========================================
+       SECTION TRANSITIONS
+    ======================================== */
+    .section { display: none; }
+    .section.active {
+      display: block;
+      animation: fadeUp 0.42s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========================================
+       HERO — centered, single column
+    ======================================== */
+    .hero {
+      padding: 80px 60px 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: var(--amber);
+      margin-bottom: 28px;
+      text-transform: uppercase;
+    }
+
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: "";
+      width: 24px; height: 1px;
+      background: var(--amber);
+      opacity: 0.5;
+    }
+
+    h1 {
+      font-size: clamp(52px, 8vw, 96px);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .hero-title {
+      display: flex; flex-direction: column; gap: 0.16em;
+    }
+
+    .hero-title span { display: block; }
+
+    .hero-title .line2 {
+      background: linear-gradient(135deg, var(--amber-lo), var(--amber-hi), var(--amber-lo));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-rule {
+      width: 48px; height: 1.5px;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      margin: 32px 0;
+    }
+
+    .subtitle {
+      font-size: 16px;
+      line-height: 2.1;
+      color: var(--dim);
+      font-weight: 300;
+      letter-spacing: 0.02em;
+      max-width: 520px;
+    }
+
+    .hero-actions {
+      margin-top: 38px;
+      display: flex; flex-wrap: wrap;
+      gap: 13px; align-items: center;
+      justify-content: center;
+    }
+
+    /* ========================================
+       BUTTONS
+    ======================================== */
+    button {
+      border: none; font: inherit; cursor: pointer;
+      font-family: "Noto Serif SC", serif;
+      transition: all 0.24s cubic-bezier(0.22,1,0.36,1);
+    }
+    button:active { transform: scale(0.97) !important; }
+
+    .primary-btn {
+      background: var(--ink);
+      color: #f5ede0;
+      border-radius: 999px;
+      padding: 14px 30px;
+      font-weight: 700;
+      font-size: 14.5px;
+      letter-spacing: 0.06em;
+      box-shadow: 0 6px 24px rgba(30,24,18,0.22), inset 0 1px 0 rgba(255,255,255,0.08);
+      position: relative; overflow: hidden;
+    }
+
+    .primary-btn::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+      opacity: 0; transition: opacity 0.22s;
+    }
+
+    .primary-btn:hover {
+      background: var(--ink2);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 40px rgba(30,24,18,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .primary-btn:hover::before { opacity: 1; }
+
+    .ghost-btn {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--border-hi);
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+    }
+
+    .ghost-btn:hover {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: var(--amber-lo);
+      transform: translateY(-2px);
+    }
+
+    /* ========================================
+       TOTEM CARD (Hero Right)
+    ======================================== */
+    .beast-orbit {
+      min-height: 380px;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    .totem-card {
+      width: min(268px, 90%);
+      aspect-ratio: 0.68;
+      border-radius: 28px;
+      background: linear-gradient(160deg, #2a1f14 0%, #1a1208 60%, #120e08 100%);
+      color: #f5e8d0;
+      padding: 26px;
+      box-shadow:
+        var(--shadow-lg),
+        0 0 0 1px rgba(154,114,48,0.25),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+      transform: rotate(3deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Inner frame */
+    .totem-frame {
+      position: absolute; inset: 12px;
+      border: 1px solid rgba(154,114,48,0.22);
+      border-radius: 20px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* Warm glow */
+    .totem-card::before {
+      content: "";
+      position: absolute;
+      width: 200px; height: 200px;
+      left: 50%; top: 44%;
+      transform: translate(-50%,-50%);
+      background: radial-gradient(circle, rgba(196,154,72,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .totem-icon {
+      width: 92px; height: 92px;
+      margin: 36px auto 20px;
+      position: relative; z-index: 1;
+      background: linear-gradient(135deg, #e8c870, #c49a48, #8a6420);
+      clip-path: polygon(50% 2%, 64% 30%, 95% 24%, 73% 50%, 96% 78%, 61% 70%, 50% 98%, 39% 70%, 4% 78%, 27% 50%, 5% 24%, 36% 30%);
+      animation: iconGlow 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(196,154,72,0.5));
+    }
+
+    @keyframes iconGlow {
+      0%,100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 8px rgba(196,154,72,0.4)); }
+      50%      { transform: scale(1.06) rotate(4deg); filter: drop-shadow(0 0 20px rgba(196,154,72,0.7)); }
+    }
+
+    .totem-title {
+      position: relative; z-index: 1;
+      font-size: 18px; font-weight: 700;
+      text-align: center; color: #e8d090;
+      letter-spacing: 0.08em;
+    }
+
+    .totem-sub {
+      position: relative; z-index: 1;
+      margin-top: 10px; text-align: center;
+      color: rgba(245,232,208,0.55);
+      line-height: 1.85; font-size: 12.5px;
+      letter-spacing: 0.04em; font-weight: 300;
+    }
+
+    .totem-dots {
+      position: absolute; bottom: 20px; left: 0; right: 0;
+      display: flex; justify-content: center; gap: 6px; z-index: 1;
+    }
+    .totem-dots span {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: rgba(196,154,72,0.35);
+    }
+    .totem-dots span:first-child {
+      width: 14px; border-radius: 2px;
+      background: rgba(196,154,72,0.75);
+    }
+
+    /* Floating runes */
+    .rune {
+      position: absolute;
+      color: var(--amber);
+      font-family: "Noto Serif SC", serif;
+      font-weight: 400;
+      pointer-events: none;
+      animation: runeFloat 7s ease-in-out infinite;
+      opacity: 0.22;
+    }
+    .r1 { top: 10%; left: 0%; font-size: 22px; animation-delay: 0s; }
+    .r2 { bottom: 15%; right: 0%; font-size: 17px; animation-delay: 2.8s; }
+    .r3 { top: 55%; left: 4%; font-size: 14px; animation-delay: 5s; }
+
+    @keyframes runeFloat {
+      0%,100% { transform: translateY(0) rotate(-4deg); }
+      50%      { transform: translateY(-14px) rotate(4deg); }
+    }
+
+    /* ========================================
+       QUIZ
+    ======================================== */
+    .quiz { padding: 56px; }
+
+    .progress-wrap {
+      display: flex; align-items: center;
+      gap: 18px; margin-bottom: 42px;
+    }
+
+    .q-counter {
+      font-size: 11px; letter-spacing: 0.22em;
+      color: var(--amber); font-weight: 700;
+      white-space: nowrap; min-width: 52px;
+    }
+
+    .progress {
+      flex: 1; height: 2px;
+      border-radius: 999px;
+      background: rgba(100,76,32,0.12);
+    }
+
+    .progress span {
+      display: block; height: 100%; width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--amber-lo), var(--amber), var(--amber-hi));
+      transition: width 0.4s cubic-bezier(0.22,1,0.36,1);
+      position: relative;
+    }
+
+    .progress span::after {
+      content: "";
+      position: absolute; right: -1px; top: -3.5px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--amber-hi);
+      box-shadow: 0 0 7px rgba(160,124,56,0.5);
+    }
+
+    .q-title {
+      margin: 0 0 38px;
+      font-size: clamp(23px, 3.8vw, 40px);
+      line-height: 1.32; letter-spacing: -0.03em;
+      font-weight: 800; color: var(--ink);
+    }
+
+    .options { display: grid; gap: 11px; }
+
+    .option {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 16px; align-items: center;
+      text-align: left;
+      padding: 17px 22px;
+      background: rgba(253,249,238,0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      color: var(--ink);
+      position: relative; overflow: hidden;
+      transition: all 0.28s cubic-bezier(0.22,1,0.36,1);
+    }
+
+    .option:hover {
+      background: rgba(255,252,242,0.98);
+      border-color: var(--border-hi);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .option-mark {
+      width: 40px; height: 40px;
+      border-radius: 9px;
+      border: 1px solid var(--border-hi);
+      background: rgba(100,76,32,0.07);
+      display: grid; place-items: center;
+      color: var(--amber); font-weight: 700;
+      font-size: 12.5px; letter-spacing: 0.06em;
+      position: relative; z-index: 1;
+      transition: all 0.26s; flex-shrink: 0;
+    }
+
+    .option:hover .option-mark {
+      background: var(--ink);
+      color: #f5e8c8;
+      border-color: var(--ink);
+    }
+
+    .option-text { position: relative; z-index: 1; }
+
+    .option-text b {
+      display: block; font-size: 15.5px;
+      margin-bottom: 4px; font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .option-text span {
+      display: block; color: var(--muted);
+      font-size: 12.5px; line-height: 1.6; font-weight: 300;
+    }
+
+    /* ========================================
+       RESULT
+    ======================================== */
+    .result { padding: 0; }
+
+    /* Top banner: dark card with image + identity */
+    .result-banner {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 420px;
+      background: linear-gradient(150deg, var(--result-top, #2a1f14) 0%, var(--result-bot, #120e08) 100%);
+      border-radius: var(--r) var(--r) 0 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Glow inside banner */
+    .result-banner::after {
+      content: "";
+      position: absolute;
+      width: 340px; height: 340px;
+      left: 140px; top: 50%;
+      transform: translateY(-50%);
+      background: radial-gradient(circle, var(--result-glow, rgba(196,154,72,0.22)) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    /* Inner frame line */
+    .result-banner::before {
+      content: "";
+      position: absolute; inset: 14px;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: calc(var(--r) - 6px);
+      pointer-events: none; z-index: 0;
+    }
+
+    .result-banner-image {
+      padding: 32px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative; z-index: 1;
+    }
+
+    .beast-image {
+      width: 100%;
+      max-width: 210px;
+      aspect-ratio: 3/4;
+      border-radius: 16px; overflow: hidden;
+      background: rgba(255,255,255,0.08);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.12);
+    }
+
+    .beast-image img {
+      width: 100%; height: 100%;
+      display: block; object-fit: cover;
+    }
+
+    .result-banner-meta {
+      padding: 44px 44px 44px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative; z-index: 1;
+      color: #f5e8d0;
+    }
+
+    .result-kicker {
+      font-size: 9px; letter-spacing: 0.34em;
+      color: rgba(196,154,72,0.75);
+      margin-bottom: 14px;
+    }
+
+    .result-label {
+      font-size: 14px;
+      letter-spacing: 0.22em;
+      color: rgba(245,232,208,0.65);
+      font-weight: 300;
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+
+    .result-name {
+      font-size: clamp(56px, 8vw, 80px);
+      font-weight: 900; letter-spacing: -0.04em;
+      color: #f0e0c0;
+      line-height: 1;
+      text-shadow: 0 2px 24px rgba(196,154,72,0.28);
+    }
+
+    .result-origin {
+      color: rgba(245,232,208,0.5);
+      margin-top: 10px; font-size: 12.5px;
+      letter-spacing: 0.18em;
+    }
+
+    .result-power-banner {
+      margin-top: 22px;
+      padding-left: 16px;
+      border-left: 2px solid rgba(196,154,72,0.38);
+      color: rgba(245,232,208,0.78);
+      font-size: 14px;
+      line-height: 1.85;
+      font-weight: 300;
+      max-width: 460px;
+    }
+
+    /* Copy blocks below banner */
+    .result-copy {
+      padding: 28px 32px 36px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+      align-content: start;
+      border-top: 1px solid var(--border);
+    }
+
+    .copy-block {
+      background: rgba(255,253,248,0.75);
+      border: 1.5px solid rgba(154,114,48,0.13);
+      border-radius: var(--r-sm);
+      padding: 20px 22px 20px 27px;
+      position: relative; overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .copy-block.wide {
+      grid-column: 1 / -1;
+    }
+
+    .copy-block::before {
+      content: "";
+      position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, var(--amber-hi), var(--amber-lo));
+    }
+
+    .copy-block h3 {
+      margin: 0 0 9px;
+      font-size: 10px; letter-spacing: 0.24em;
+      color: var(--amber-lo); font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .copy-block p {
+      margin: 0; color: var(--dim);
+      line-height: 1.95; font-size: 13.5px; font-weight: 300;
+    }
+
+    .result-actions {
+      grid-column: 1 / -1;
+      display: flex; flex-wrap: wrap;
+      gap: 12px; padding-top: 4px;
+    }
+
+    /* ========================================
+       GALLERY
+    ======================================== */
+    .gallery { margin-top: 22px; padding: 38px; }
+
+    .gallery-header {
+      display: flex; align-items: flex-end;
+      justify-content: space-between; gap: 18px;
+      margin-bottom: 28px; padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gallery-header h2 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      letter-spacing: -0.04em; font-weight: 800;
+    }
+
+    .gallery-sub {
+      font-size: 11.5px; color: var(--muted);
+      letter-spacing: 0.07em; margin-top: 5px;
+    }
+
+    .beast-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 13px;
+    }
+
+    .mini-beast {
+      background: rgba(253,249,238,0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+      cursor: default;
+    }
+
+    .mini-beast:hover {
+      background: rgba(255,252,242,0.98);
+      border-color: var(--border-hi);
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .mini-image {
+      width: 100%; aspect-ratio: 3/4;
+      border-radius: 8px; overflow: hidden;
+      background: var(--amber-bg); margin-bottom: 11px;
+    }
+
+    .mini-image img {
+      width: 100%; height: 100%;
+      display: block; object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .mini-beast:hover .mini-image img { transform: scale(1.07); }
+
+    .mini-beast b {
+      display: block; font-size: 13px;
+      margin-bottom: 4px; color: var(--ink);
+      font-weight: 700; letter-spacing: 0.02em;
+    }
+
+    .mini-beast span {
+      display: block; color: var(--muted);
+      font-size: 10.5px; line-height: 1.55; font-weight: 300;
+    }
+
+    /* ========================================
+       MISC
+    ======================================== */
+    .hide { display: none !important; }
+
+    /* ========================================
+       RESPONSIVE
+    ======================================== */
+    @media (max-width: 860px) {
+      .app { width: calc(100% - 28px); padding-top: 22px; }
+      .hero { padding: 72px 32px; }
+      .result-banner { grid-template-columns: 1fr; min-height: auto; }
+      .result-banner-image { padding: 28px 28px 0; justify-content: center; }
+      .beast-image { max-width: 180px; }
+      .result-banner-meta { padding: 20px 28px 32px; text-align: center; }
+      .result-power-banner { border-left: none; border-top: 2px solid rgba(196,154,72,0.38); padding-left: 0; padding-top: 14px; margin-top: 16px; }
+      .result-name { font-size: clamp(44px, 10vw, 64px); }
+      .result-copy { grid-template-columns: 1fr; padding: 20px 20px 28px; }
+      .copy-block.wide { grid-column: 1; }
+      .quiz { padding: 28px; }
+      .beast-list { grid-template-columns: repeat(2, 1fr); }
+      .gallery { padding: 24px; }
+      .pill { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 38px; }
+      .hero { padding: 64px 24px; }
+      .beast-list { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<main class="app">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark">神</span>
+      <span>INNER MYTHIC BEAST TEST</span>
+    </div>
+    <div class="pill">30 种神兽 · 中西神话 · 内在力量指引</div>
+  </div>
+
+  <!-- HOME -->
+  <section id="home" class="section active panel">
+    <div class="hero">
+      <div class="hero-eyebrow">INNER MYTHIC BEAST TEST</div>
+      <h1 class="hero-title">
+        <span>测测你内心</span>
+        <span class="line2">藏着的神兽</span>
+      </h1>
+      <div class="hero-rule"></div>
+      <p class="subtitle">每个人心里都有一只古老的神兽。它不是用来吓退世界的，而是在关键时刻提醒你：你真正的力量，早就藏在你的性格、选择和欲望里。</p>
+      <div class="hero-actions">
+        <button class="primary-btn" onclick="startQuiz()">开始测试</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="section panel quiz">
+    <div class="progress-wrap">
+      <span id="qCount" class="q-counter">01 / 10</span>
+      <div class="progress"><span id="bar"></span></div>
+    </div>
+    <h2 id="question" class="q-title"></h2>
+    <div id="options" class="options"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="section panel result">
+    <!-- Banner -->
+    <div id="resultCard" class="result-banner">
+      <div class="result-banner-image">
+        <div class="beast-image"><img id="resultImage" src="" alt=""></div>
+      </div>
+      <div class="result-banner-meta">
+        <div class="result-kicker">YOUR INNER BEAST</div>
+        <div class="result-label">你内心藏着的神兽</div>
+        <h2 id="resultName" class="result-name"></h2>
+        <div id="resultOrigin" class="result-origin"></div>
+        <p id="resultPowerBanner" class="result-power-banner"></p>
+      </div>
+    </div>
+    <!-- Content blocks -->
+    <div class="result-copy">
+      <div class="copy-block wide">
+        <h3>神话来源与故事</h3>
+        <p id="resultStory"></p>
+      </div>
+      <div class="copy-block wide">
+        <h3>象征隐喻</h3>
+        <p id="resultMetaphor"></p>
+      </div>
+      <div class="copy-block">
+        <h3>你的核心力量</h3>
+        <p id="resultPower"></p>
+      </div>
+      <div class="copy-block">
+        <h3>此刻最适合你的提醒</h3>
+        <p id="resultShadow"></p>
+      </div>
+      <div class="copy-block wide">
+        <h3>它给你的指引</h3>
+        <p id="resultGuide"></p>
+      </div>
+      <div class="result-actions">
+        <button class="primary-btn" onclick="restartQuiz()">重新测试</button>
+        <button class="ghost-btn" onclick="scrollToGallery()">查看全部神兽</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery" class="panel gallery">
+    <div class="gallery-header">
+      <div>
+        <h2>30 种神兽图鉴</h2>
+        <p class="gallery-sub">每一种都代表一种内在力量</p>
+      </div>
+      <div class="pill">中西神话 · 内在力量指引</div>
+    </div>
+    <div id="beastList" class="beast-list"></div>
+  </section>
+</main>
+
+<script>
+  const beasts = [
+    { name: "应龙", origin: "东方龙族", top: "#5c1e14", bot: "#1a0a08", glow: "rgba(140,63,47,0.28)",
+      story: "应龙是中国神话中最古老的有翼龙。黄帝与蚩尤的涿鹿之战中，应龙以翅膀拨动风云、以爪划破阵线，力扭战局。战后它下凡协助大禹治水，以巨尾划地引导百川归海。功成之后因耗尽神力无法归天，永远栖居于南方水泽，成为龙族始祖。",
+      metaphor: "应龙象征「甘愿消耗自身成就更大事业」的力量。它从天而降，用神格换来了尘世的改变。你拥有这只神兽，意味着你天生能在局面最乱时看见方向，并且愿意为此付出真实的代价——不是因为没有选择，而是因为你认为值得。",
+      power: "行动、破局、带领局面向前推进。", guide: "你适合在混乱中定方向，不必等所有条件成熟。先落下一场雨，路自然会显出来。", shadow: "别把所有责任都扛到自己身上。真正的强大，也包括允许别人一起出力。" },
+    { name: "凤凰", origin: "东方瑞鸟", top: "#7a2a18", bot: "#200c07", glow: "rgba(184,92,56,0.28)",
+      story: "凤凰诞于日出之地，五百年一轮，在烈火中自焚，从余烬里重生，比上一次更加耀眼。《山海经》记载它的出现是天下太平的征兆，所落之处草木繁茂，百鸟聚集。它从不强求被看见，只是自然地成为所有美好的原点。",
+      metaphor: "凤凰代表「把受过的苦炼成光」的能力。它象征那些拥有极强修复力的人——不是因为不会受伤，而是因为内心有一块地方永远知道如何重新开始。你身上那些裂缝，正是光进来的地方。",
+      power: "重生、审美、把伤口炼成光。", guide: "你不是不能受伤，而是拥有从低谷里重新组织自己的能力。请相信自己的恢复力。", shadow: "不要为了体面一直燃烧。你也需要灰烬期，需要安静地长回自己。" },
+    { name: "麒麟", origin: "东方仁兽", top: "#1a4a38", bot: "#091a14", glow: "rgba(47,122,104,0.28)",
+      story: "麒麟是中国神话中「仁兽」的化身，传说孔子出生时麒麟在庭院踏步，口衔玉书，预示圣人降世。它行走时连草都不折，是力量与慈悲同存的象征。历史上凡有圣王出世，麒麟必先现身，护其成长。",
+      metaphor: "麒麟象征「力量不靠攻击性体现」的存在方式。你的温柔本身就是一种稀缺的能量场——它让人自然放下防备，愿意靠近你、信任你。这不是软弱，这是另一种形式的权威。",
+      power: "温和、判断、守护珍贵之物。", guide: "你的力量不是攻击性，而是让人愿意靠近你、信任你。善良也可以很有边界。", shadow: "不要因为怕伤害别人，就不断推迟自己的决定。温柔不等于退让。" },
+    { name: "玄武", origin: "北方神兽", top: "#1a3540", bot: "#080f14", glow: "rgba(49,90,99,0.28)",
+      story: "玄武是北方之神，龟蛇合体，主水德与长寿。《楚辞》称其「玄武宿龟兮，将吾以为基」。道教传说中真武大帝的坐骑正是玄武，镇守北方，阻挡一切邪祟与混乱，是四神兽中最稳固的守护者。",
+      metaphor: "玄武象征「慢慢赢」的智慧。它不是没有力量，而是知道什么时候该收、什么时候该守。你天生能建设长期结构，而不只是追求即时的胜利。真正的护城河，都是慢慢筑起来的。",
+      power: "稳定、耐力、防御与长线主义。", guide: "你适合慢慢赢。把眼前的事做扎实，比追逐一时的热闹更接近你的命运。", shadow: "别把谨慎变成停滞。安全感不是等来的，是一步一步建出来的。" },
+    { name: "白虎", origin: "西方神兽", top: "#32363c", bot: "#0e1014", glow: "rgba(95,101,112,0.28)",
+      story: "白虎是西方之神，掌金德，主刑杀。《白虎通》记载它是百兽之王，五百年不食生灵方可白化，成为天地间最锐利的裁决者。古代将领出征前必祭白虎，以求斩断一切阻碍，直取目标。",
+      metaphor: "白虎象征「精准裁决的能力」——不是残忍，而是不迟疑。它知道什么该留，什么必须结束。你有天然的判断力，能在别人还在犹豫时，已经清楚看到了答案。关键是：你愿不愿意相信自己所看见的。",
+      power: "决断、锋芒、斩断消耗。", guide: "你需要相信自己的判断。该结束的关系、任务和情绪，不必拖到耗尽才放手。", shadow: "锋利之前，先确认方向。别把一时的不耐烦误认为清醒。" },
+    { name: "朱雀", origin: "南方神鸟", top: "#6e1e1a", bot: "#1e0806", glow: "rgba(168,61,55,0.28)",
+      story: "朱雀是南方之神，火德，主礼与文。《礼记》称其为四灵之一，翅膀展开能遮住半边天空，鸣声如音律，是人世间一切美与表达的起源。传说凡有朱雀掠过之地，诗人必有灵感，歌者必能破喉而唱。",
+      metaphor: "朱雀象征「让内心被看见的勇气」。它不只是有才华，而是不吝啬把才华展示出来。你体内有想要被表达的东西——它不想只是一团火，它想成为光。允许自己被看见，是你这一生最重要的功课之一。",
+      power: "表达、热情、让内心被看见。", guide: "你适合把感受说出来、写出来、创作出来。你的声音会召唤同频的人。", shadow: "不要只在被认可时才允许自己发光。表达首先是为了让自己活过来。" },
+    { name: "九尾狐", origin: "东方灵狐", top: "#62243e", bot: "#1c0a12", glow: "rgba(155,79,106,0.28)",
+      story: "九尾狐在《山海经》中是祥瑞之兽，食之长寿；在《封神演义》中化身妲己，以千年修行窥探人心，在权力中心游走而不被吞噬。九条尾巴代表九种身份，每一条都是一层真相、一种伪装，也是一段独立的生命经验。",
+      metaphor: "九尾狐象征「在复杂关系中自我保存的智慧」。它能读懂所有人，因此往往比任何人都孤独。你极度敏锐、善于适应——但你最需要的，是找到一个不必伪装的地方，把所有的尾巴都放下来。",
+      power: "魅力、洞察、复杂关系中的生存智慧。", guide: "你很会读懂氛围，也擅长在不同身份之间切换。请把这份敏锐用来保护自己，而不是讨好所有人。", shadow: "别把聪明用成防御。偶尔真诚一点，并不会让你失去掌控。" },
+    { name: "鲲鹏", origin: "庄子意象", top: "#1e3858", bot: "#080f1c", glow: "rgba(53,95,136,0.28)",
+      story: "鲲鹏出自《庄子·逍遥游》——北海有鱼名鲲，大如不知几千里；化而为鸟名鹏，背如泰山，翼如垂天之云。鹏起飞需借九万里气流，从北海到南溟，飞越整个天地。小虫讥笑它的飞行太费力，而鹏不答，只是继续飞。",
+      metaphor: "鲲鹏象征「从底层逻辑改变生命格局」的能力。它不是生来就在天上，它曾经是海里最孤独的那条鱼。转化不是逃跑，而是终于找到了自己真正的形态。你注定要进入比眼前更大的空间——不是因为傲慢，而是因为你本来就是这个尺度。",
+      power: "远见、迁徙、从小水域飞向大天空。", guide: "你不是不合群，你只是需要更大的空间。别用旧环境的标准衡量自己的可能。", shadow: "宏大的理想也需要具体的第一步。不要只在想象里飞。" },
+    { name: "貔貅", origin: "东方瑞兽", top: "#5c3614", bot: "#1c1006", glow: "rgba(148,101,47,0.28)",
+      story: "貔貅有龙头、马身、麟脚，无排泄器官，象征「只进不出」。传说它曾在天宫大肆吞金，被玉帝教训后只能以金银为食，福气只聚不散。古代商人以貔貅为护符，军中将领以貔貅为旗帜，皆取其不放手的本性。",
+      metaphor: "貔貅象征「守住已有成果、积累真实财富」的能力。它提醒你：抵抗消耗、管理资源、保住阵地，这些都是真实的力量。你不必为自己的务实感到抱歉——知道什么值得守护，本身就是一种智慧。",
+      power: "聚拢资源、守住成果、商业嗅觉。", guide: "你适合把注意力放在积累上。别小看每一次保存实力、复盘经验和筛选机会。", shadow: "安全感不能只靠占有。该流动的资源，也要让它流动起来。" },
+    { name: "腾蛇", origin: "东方灵蛇", top: "#402c5a", bot: "#120a1c", glow: "rgba(109,91,140,0.28)",
+      story: "腾蛇是中国古代神话中能腾云驾雾的神蛇，见于汉代星象二十八宿与诸葛亮的八卦阵。它脱皮而生，以变化为本性，无腿而行于天地，无翼而游于云端，是所有变形神兽中最彻底的一个。",
+      metaphor: "腾蛇象征「感知变化、顺势脱身」的能力。蛇的本能是感知地面震动——还没看见危险，身体已经知道该转向了。你对环境细微变动极为敏感，你的直觉往往比理性分析快半拍。信任它，而不是总在质疑它。",
+      power: "直觉、变化、从旧皮囊里脱身。", guide: "你对变化有天然感知。某些关系和计划已经不适合你了，身体其实早就知道。", shadow: "不要把怀疑当成全部答案。直觉需要验证，而不是让你困在猜测里。" },
+    { name: "毕方", origin: "东方火鸟", top: "#7c3a14", bot: "#220f06", glow: "rgba(192,107,50,0.28)",
+      story: "毕方出自《山海经》，形如鹤，红足绿身，独足，鸣声如其名。传说毕方所现之处必有火灾，因此它既是预警者，也被视为祸端的象征。但古人并不厌恶它——因为没有毕方的预警，大火往往无人察觉，只能等到无可挽回。",
+      metaphor: "毕方象征「看见别人忽视的征兆」的能力。它是孤独的，因为它到来时没人高兴；但它是必要的，因为没有它就没有机会准备。你有天生的风险感知力——问题是，你是否敢于在众人沉默时说出你所看见的。",
+      power: "独特、预警、看见别人忽略的风险。", guide: "你适合提出不一样的看法。就算暂时没人理解，你看到的问题也值得被认真对待。", shadow: "别让孤独感变成攻击性。你可以坚定，但不必总是带着刺。" },
+    { name: "夫诸", origin: "东方神鹿", top: "#2c5450", bot: "#0c1c1a", glow: "rgba(95,140,134,0.28)",
+      story: "夫诸出自《山海经》，形似白鹿，四角，传说它出现时必有大水降临。它不是带来洪水的神兽，而是能提前感知水位上涨的存在——它出现，是提醒人们迁往高处，趋吉避凶。",
+      metaphor: "夫诸象征「对情绪水位的提前感知」。你能在气氛变坏之前就感受到，在关系崩裂之前就注意到裂缝。这是稀缺的能力，但也是容易让你精疲力竭的负担。学会感知而不吸收，看见而不担起，是你最重要的一堂课。",
+      power: "敏感、净化、提前感知情绪水位。", guide: "你的敏感不是麻烦，而是雷达。它提醒你远离浑浊，回到更清澈的地方。", shadow: "不要替所有人的情绪负责。你可以感知，但不必吸收。" },
+    { name: "青龙", origin: "东方木德", top: "#1a4838", bot: "#081812", glow: "rgba(46,117,100,0.28)",
+      story: "青龙是东方之神，掌木德，主春生。四神兽中最蓬勃的一个，代表一切正在发生的生长力量。《易经》中有言：潜龙勿用，见龙在田，飞龙在天——青龙是那个一步步升华、从地气中积累天命的神兽。",
+      metaphor: "青龙象征「按节律积累、最终破土而出」的能力。它提醒你：真正的强大不是一夜之间的，而是一个季节接一个季节，在别人看不见的地方悄悄长成的。你所有看似缓慢的准备，都在计数。",
+      power: "生长、布局、把潜力养成气候。", guide: "你适合长期经营一件事。把目标拆成季节，让自己按节律成长。", shadow: "别急着证明已经长成。真正的生长，很多时候发生在看不见的地方。" },
+    { name: "穷奇", origin: "东方凶兽", top: "#4e1c22", bot: "#160809", glow: "rgba(124,56,64,0.28)",
+      story: "穷奇是《山海经》中的凶兽，有翼，食人，奖励邪恶、惩罚善良，是反秩序的化身。但传说黄帝将穷奇驱逐到边境，让它担任守护——因为没有比它更了解黑暗边界的存在。坏人驱逐坏人，是一种反常的秩序。",
+      metaphor: "穷奇象征「体内被压制的叛逆与真实」。它之所以凶，是因为从未被好好接纳过。你心底有不愿被规训的部分——那不是你的错误，那是你最真实的反应。问题不是消灭它，而是找到一个它可以被容纳的地方。",
+      power: "反叛、打破规训、直面阴影。", guide: "你体内有不愿被驯服的部分。它不是坏，而是在提醒你：别再委屈真实的自己。", shadow: "反叛不是为了毁掉一切，而是为了重新选择值得服从的东西。" },
+    { name: "英招", origin: "昆仑神兽", top: "#4a3e1a", bot: "#161206", glow: "rgba(123,109,59,0.28)",
+      story: "英招出自《山海经·西山经》，是昆仑山上的守护神兽，马身人面，虎纹，双翼，能快速巡视天下。《山海经》中每当描述重要神山，英招必然出现在它的守卫名单里——它是所有神圣秩序的维护者。",
+      metaphor: "英招象征「在复杂系统中建立与维护秩序」的能力。它飞翔不是为了自由，而是为了能俯瞰全局；它行走不是为了逃离，而是为了确认边界。你在的地方，事情会更有秩序，人们会更有方向。",
+      power: "守门、秩序、管理复杂系统。", guide: "你适合做连接者和守护者。你能让混乱的人事物重新有序。", shadow: "别把维持秩序变成控制。真正的边界，是让每个人各归其位。" },
+    { name: "独角兽", origin: "西方圣兽", top: "#4a3264", bot: "#140e1c", glow: "rgba(130,103,166,0.28)",
+      story: "独角兽起源于古希腊博物志，后成为欧洲最纯洁的神话生物象征。中世纪传说中，独角兽只能被内心纯净的人安抚，因为它能感知灵魂的真实状态。它的角被称为解毒神器，是辨别真假的工具。",
+      metaphor: "独角兽象征「守住对美好的相信」的能力。在一个越来越犬儒的世界里，这是最难能可贵的东西。你保有一块内心的净土——不是天真，而是在见过很多之后，依然选择相信某些事值得期待。",
+      power: "纯粹、疗愈、守住内心的洁净。", guide: "你需要保护自己对美好事物的相信。这不是幼稚，而是一种稀缺能力。", shadow: "不要因为世界不够理想，就拒绝进入世界。纯粹也可以有行动力。" },
+    { name: "狮鹫", origin: "西方神兽", top: "#563814", bot: "#1a1006", glow: "rgba(142,97,48,0.28)",
+      story: "狮鹫（Griffin）是古希腊和中东神话中的神兽，半狮半鹰，守护金矿和宝藏。亚历山大大帝据传乘坐狮鹫飞越战场，俯瞰世界。中世纪时它是贵族家徽中最常见的神兽，代表力量与尊贵的结合。",
+      metaphor: "狮鹫象征「守护珍贵之物、连接高处与地面」的力量。它既能俯瞰（鹰眼），也能落地行走（狮爪）。你有理想又有行动力，能看到远处又能守住眼前。你最珍贵的品质，是不会因为变得务实而放弃尊严。",
+      power: "守护、尊严、把高处与地面连接。", guide: "你适合守住重要的原则。你不是固执，而是不愿让珍贵的东西被轻易冒犯。", shadow: "尊严不是永远强撑。必要时求助，也不会降低你的价值。" },
+    { name: "飞马", origin: "希腊神话", top: "#28466a", bot: "#0a1422", glow: "rgba(79,120,165,0.28)",
+      story: "飞马（Pegasus）诞生于美杜莎被斩首的那一刻——从混乱与恐惧的废墟里，自由与美腾空而起。神话中飞马是诗人与英雄的坐骑，一脚踏地，清泉涌出，那就是缪斯之泉，赐予灵感与才华的源头。",
+      metaphor: "飞马象征「从裂缝中诞生的灵感」。它曾经就活在最残忍的瞬间里，然后选择了腾飞。你的创造力往往在最不顺的时候反而最旺盛——那是因为你的翅膀，一直在等待被激活。",
+      power: "灵感、速度、把想象带到现实。", guide: "你的灵感来得很快。请立刻记录、立刻试做，不要等热情冷掉。", shadow: "只追求轻盈，会逃开困难。真正的飞行也需要肌肉。" },
+    { name: "塞壬", origin: "希腊海灵", top: "#1e4450", bot: "#081418", glow: "rgba(59,113,128,0.28)",
+      story: "塞壬（Siren）是希腊神话中半人半鸟的海妖，以绝美的歌声吸引水手撞上礁石。奥德修斯用蜡封住同伴的耳朵，自己绑在桅杆上，才听完了那场无人生还的演出。塞壬的悲剧在于：它们只会歌唱，不知道歌声会杀人。",
+      metaphor: "塞壬象征「有巨大影响力却可能在无意间伤人」的存在。你的声音、你的表达，对身边的人有远超你想象的分量。这是一种礼物，也是一种责任——学会感知自己的影响力，并有意识地使用它。",
+      power: "声音、诱惑、召唤深层欲望。", guide: "你有让人停下来听你的能力。把声音用在表达真相上，而不是只用来获得关注。", shadow: "别为了被听见而过度表演。真正有力量的声音，往往很安静。" },
+    { name: "刻耳柏洛斯", origin: "希腊冥界犬", top: "#2e2430", bot: "#0c0a0e", glow: "rgba(77,63,75,0.28)",
+      story: "刻耳柏洛斯（Cerberus）是希腊神话中守卫冥界入口的三头犬，阻止生者进入，也阻止死者逃出。它从不主动攻击，只是守在那里。赫拉克勒斯徒手制服了它，奥尔甫斯用琴声催眠了它——但两者都只是暂时的。",
+      metaphor: "刻耳柏洛斯象征「守住最后边界的力量」。它的三个头，可能代表过去、现在和未来——三个维度都需要同时守护。你有天然的守门意识：知道哪些不能让进，哪些不能让走。你说出的那个「不」，本身就是一种保护。",
+      power: "边界、警觉、守住不能被侵犯的门。", guide: "你需要明确哪些人、哪些事不能越界。你的「不」本身就是一种保护。", shadow: "警觉不是把所有靠近都当成危险。给值得的人留一扇门。" },
+    { name: "芬里尔", origin: "北欧巨狼", top: "#222e38", bot: "#090d10", glow: "rgba(62,75,87,0.28)",
+      story: "芬里尔（Fenrir）是北欧神话中洛基之子，命运预言说它将在诸神黄昏时吞噬奥丁。众神用细如丝线却无法挣断的绑绳将它锁住，以为能推迟命运。芬里尔并非天生邪恶——它只是太强大，强大到让众神恐惧，于是遭到囚禁，于是愤怒，于是成为毁灭的源头。",
+      metaphor: "芬里尔象征「被压制的巨大生命力」。它不是恶，它只是长期被关着。你内心有被压抑的能量——不是因为它危险，而是曾经的环境容不下它。这一生你最重要的事，是找到让这股力量流动而不是爆炸的出口。",
+      power: "野性、爆发、被压抑力量的苏醒。", guide: "你体内有强大的生命力。别一直把它锁起来，它需要运动、表达和真实选择。", shadow: "爆发之前先命名愤怒。你要释放力量，不是被力量拖走。" },
+    { name: "世界蛇", origin: "北欧神话", top: "#1e3830", bot: "#08100c", glow: "rgba(70,100,95,0.28)",
+      story: "世界蛇（Jörmungandr）是北欧神话中洛基之子，大到能咬住自己的尾巴，环绕整个米德加尔特。它与托尔是天生的宿敌，每次相遇都引发海啸。诸神黄昏时，托尔击杀它后走了九步，死于它的毒液——敌人与自己，有时是同一件事。",
+      metaphor: "世界蛇象征「因果循环的智慧」——它咬住自己的尾巴，是一个永恒的闭环，提醒你输出终将成为输入。你天生能看见系统性的模式，看见事物如何首尾相连。这是战略思维的根源。",
+      power: "循环、因果、看见大局的闭环。", guide: "你适合从系统角度思考问题。很多困境不是单点错误，而是循环需要被打断。", shadow: "别因为看得太大，就忽略今天能做的小调整。" },
+    { name: "渡鸦", origin: "北欧智慧鸟", top: "#161418", bot: "#060508", glow: "rgba(41,42,48,0.36)",
+      story: "奥丁肩上停着两只渡鸦：福金（思想）和雾尼（记忆）。每天清晨它们飞往世界各地，黄昏前归来，将所见一切汇报给奥丁。渡鸦是智慧的中继站，是那个无处不在、却永远沉默观察的存在。",
+      metaphor: "渡鸦象征「通过观察和记忆掌握真相」的能力。它不急于判断，不随便表态，但它知道所有人不知道的事。你的沉默不是冷漠，而是蓄力。只是，看清之后，你也需要选择站出来说话的时刻。",
+      power: "观察、记忆、冷静的信息判断。", guide: "你适合先观察再行动。信息是你的武器，沉默是你的蓄力。", shadow: "不要把旁观变成逃避。看清之后，你仍然需要选择立场。" },
+    { name: "克拉肯", origin: "北海巨兽", top: "#162430", bot: "#060a0e", glow: "rgba(41,75,91,0.28)",
+      story: "克拉肯（Kraken）是北欧海洋传说中的巨型头足类神兽，大到足以让水手误认为是岛屿。它大多数时候静卧海底，只有在极度刺激或感受到威胁时才会浮出。中世纪水手们最怕的不是它的爪子，而是它潜行时带来的漩涡。",
+      metaphor: "克拉肯象征「深藏的巨大潜能」——它不是不强大，它只是大多数时候沉默。你真正的能量还没被充分看见，甚至你自己也不确定它有多深。你不需要一直证明自己，但你也不能永远不浮出水面。",
+      power: "深海潜能、压力下的巨大爆发。", guide: "你真正的能力可能藏得很深。别急着浮出水面，先在暗处把力量养足。", shadow: "不要用沉默惩罚世界。你需要被理解，也需要主动伸出触角。" },
+    { name: "斯芬克斯", origin: "埃及神兽", top: "#624214", bot: "#1c1206", glow: "rgba(161,115,56,0.28)",
+      story: "斯芬克斯（Sphinx）是埃及与希腊神话共有的神兽，人面狮身，守护神庙与王陵。希腊神话中俄狄浦斯遇上斯芬克斯，它出了一道谜语：什么生物早晨四条腿、中午两条腿、晚上三条腿？俄狄浦斯答「人」，斯芬克斯跳海自尽。一道正确的问题，可以击败永恒的守门者。",
+      metaphor: "斯芬克斯象征「用问题打开命运」的能力。它自己就是一道谜，同时也是一道门——只有有智慧的人才能通过。你天生能看穿表象，能提出那个没人敢问的问题。有时候，最有力量的一句话不是答案，而是一个正确的追问。",
+      power: "谜题、智慧、用提问打开命运。", guide: "你适合通过问题看穿表象。别急着给答案，问对问题就是你的天赋。", shadow: "不要用复杂问题把自己困住。有时答案比你想的简单。" },
+    { name: "阿努比斯", origin: "埃及冥界守护", top: "#342518", bot: "#0e0a06", glow: "rgba(90,70,56,0.28)",
+      story: "阿努比斯（Anubis）是古埃及冥界之神，胡狼头人身，主持亡灵的「心脏称量仪式」：将死者的心脏与代表真理的玛亚特之羽放在天平两端，若心脏轻于羽毛，灵魂得以进入来世。他是最公平的审判者，也是最温柔的引渡人。",
+      metaphor: "阿努比斯象征「做清算、完成告别」的能力。它不是死亡的制造者，而是秩序的维护者。你有能力做那些需要勇气才能做完的事——结束一段关系，承认一个错误，告别一段历史。每一次真正的放下，都是让灵魂变轻的仪式。",
+      power: "审判、告别、把过去放回过去。", guide: "你适合做清理与告别。结束不是失败，而是灵魂重新变轻的仪式。", shadow: "别一直审判自己。你需要的是复盘，不是无休止的自责。" },
+    { name: "羽蛇神", origin: "中美洲神话", top: "#194c42", bot: "#061814", glow: "rgba(47,129,116,0.28)",
+      story: "羽蛇神（Quetzalcóatl）是阿兹特克与玛雅最高神之一，半羽鸟半蛇，集天空与大地于一身。传说他曾化身人形传授人类农耕、历法与文字，是知识的原始赠予者。后来被阴谋驱逐出人间，但他许诺有一天会从海上归来。",
+      metaphor: "羽蛇神象征「把天上的智慧带到地面」的使命感。它不只是理解真理，它要让真理变得可用。你有能力把抽象的洞见转化成具体的工具、方法或作品——你是那个让灵感长出脚的人。",
+      power: "知识、更新、连接天空与土地。", guide: "你适合把抽象想法落成具体工具。让灵感长出手脚，它就能改变现实。", shadow: "不要只停留在理解。真正的智慧需要进入生活。" },
+    { name: "雷鸟", origin: "北美原住民传说", top: "#1e3858", bot: "#080f1c", glow: "rgba(53,95,136,0.28)",
+      story: "雷鸟（Thunderbird）是北美多个原住民族的共同神话，翅膀拍打产生雷声，眼睛的闪动是闪电，携带暴风雨滋润大地，保护人类免受恶灵侵害。它不是破坏者，而是变化的使者——有些土地，只有雷打过之后，才能重新生长。",
+      metaphor: "雷鸟象征「打破沉默、唤醒变化」的力量。你有天然的激活能力——你说出某句话，在座的人会突然醒来；你做出某个决定，整个局面开始流动。你不是制造麻烦的人，你是那个让停滞开始运动的触发点。",
+      power: "震荡、觉醒、唤来改变的雷声。", guide: "你适合打破沉睡的局面。有些话你一说出口，大家才会意识到问题存在。", shadow: "改变不一定要轰轰烈烈。雷声之后，也要给土地时间吸收雨水。" },
+    { name: "巴西利斯克", origin: "欧洲传说", top: "#303a1e", bot: "#0c1008", glow: "rgba(89,107,62,0.28)",
+      story: "巴西利斯克（Basilisk）是欧洲传说中的「蛇王」，目光能令人石化，毒气能杀光荒野中的所有生命。但它有一个致命弱点——无法承受自己在镜子中的凝视。英雄珀尔修斯用铜盾当镜子，让巴西利斯克直视自己，才将其击败。",
+      metaphor: "巴西利斯克象征「洞察力作为力量与弱点的双重性」。你能看穿一切，但最难看穿的，可能正是你自己。你有强大的识别力——虚假在你面前无所遁形。但有时候你所「看见」的，其实是你内心深处的投射。",
+      power: "凝视、威慑、识破危险。", guide: "你有很强的洞察力。很多虚假的东西，在你的注视下会露出破绽。", shadow: "别让防备变成冷酷。看穿别人之后，也别忘了看见人的脆弱。" },
+    { name: "奇美拉", origin: "希腊混合兽", top: "#4a2828", bot: "#160c0c", glow: "rgba(122,77,79,0.28)",
+      story: "奇美拉（Chimera）是希腊神话中狮头、羊身、蛇尾的混合神兽，口中喷火，来自最黑暗的深渊。英雄柏勒洛丰骑着飞马才得以击杀它，因为在地面上无法与它对抗。它的存在本身就是一种挑战——没有任何单一的力量能对付一个集合了所有形态的存在。",
+      metaphor: "奇美拉象征「矛盾共存的复杂性」。它不是因为混乱才强大，而是因为整合了通常互相排斥的力量而无可匹敌。你温柔又锋利，理想又务实，独立又渴望联结。这些矛盾不是你需要解决的问题，而是你需要学会驾驭的能量。",
+      power: "混合、创造、把矛盾拼成新形态。", guide: "你不必只成为一种人。你的复杂性，正是你创造新东西的材料。", shadow: "别在不同身份之间互相撕扯。你要整合自己，而不是证明自己不矛盾。" }
+  ];
+
+  const questions = [
+    { q: "当你突然进入一个陌生环境，你最先做什么？", a: [["观察气氛","先判断谁安全、谁关键、规则是什么。",[6,22,24,29]],["寻找出口","确认边界和退路，心里才会安定。",[3,19,25,28]],["主动破冰","先让场子动起来，再慢慢找位置。",[0,5,17,27]],["安静适应","不急着表现，先让自己贴合节奏。",[2,11,15,23]]] },
+    { q: "你最常被哪种问题消耗？", a: [["想太多","脑子很清楚，但行动经常被推迟。",[7,21,22,24]],["太敏感","别人一个表情，你能在心里反复解读。",[6,11,18,15]],["责任太重","习惯把很多事都揽到自己身上。",[0,2,14,16]],["压抑太久","表面没事，内心已经快要爆炸。",[13,20,23,29]]] },
+    { q: "如果命运给你一件武器，你更希望它是？", a: [["一把斩断旧事的刀","干脆、锋利、不再拖泥带水。",[4,13,19,25]],["一盏照见暗处的灯","看清真相，比赢更重要。",[22,24,26,28]],["一双可以远行的翅膀","离开旧地图，去更大的地方。",[7,17,27,1]],["一枚守护心口的护符","保护珍贵的人和事。",[2,3,15,16]]] },
+    { q: "你更相信哪一种成长方式？", a: [["慢慢积累","每天多一点，最后自然变强。",[3,8,12,14]],["彻底重启","旧的我死去，新的我出现。",[1,9,20,25]],["灵感爆发","一个瞬间想通，人生开始换轨。",[5,17,18,27]],["不断整合","把矛盾、经历和伤口都变成材料。",[21,26,29,24]]] },
+    { q: "你最想从神兽那里获得什么？", a: [["勇气","在该出手的时候，不再退缩。",[0,4,20,27]],["清醒","不再被情绪、关系和假象牵着走。",[22,24,25,28]],["疗愈","把疲惫、难过和自责慢慢放下。",[1,2,11,15]],["自由","不再被别人定义成某一种样子。",[7,13,17,29]]] },
+    { q: "面对冲突时，你更像哪一种？", a: [["先忍，忍到不能再忍","爆发之前，你通常已经消化很久。",[20,23,10,13]],["直接说清楚","不喜欢暧昧消耗，越快处理越好。",[4,19,0,27]],["用智慧绕开","不硬碰硬，但会找到解法。",[6,9,24,26]],["先照顾关系","希望事情解决，也希望人别散。",[2,11,15,16]]] },
+    { q: "你最容易被哪种东西吸引？", a: [["古老、神秘、有故事的东西","你喜欢能通向深处的线索。",[9,21,22,25]],["漂亮、有质感、有审美的东西","美会让你恢复生命力。",[1,5,15,18]],["高效、有用、能变现的东西","你关心资源如何被组织起来。",[8,14,16,26]],["自由、旷野、远方和新世界","你需要空间，越大越好。",[7,17,20,27]]] },
+    { q: "别人最常误解你的地方是？", a: [["觉得我冷","其实你只是需要安全距离。",[3,19,22,28]],["觉得我强","其实你也会累，只是不太说。",[0,4,16,23]],["觉得我复杂","其实你只是有很多面。",[6,9,18,29]],["觉得我慢","其实你是在酝酿真正的变化。",[11,12,21,26]]] },
+    { q: "如果你要给现在的自己一句话，会是哪一句？", a: [["别怕，先走一步。","答案会在路上出现。",[0,7,17,27]],["停一下，听身体怎么说。","真正的直觉不会吵闹。",[9,11,15,23]],["该结束的，就让它结束。","告别也是一种能力。",[4,19,25,28]],["你可以不只是一种样子。","复杂不是缺点，是材料。",[6,13,26,29]]] },
+    { q: "你希望未来的自己更接近哪种状态？", a: [["有边界，有力量","不轻易被人消耗，也不害怕表达拒绝。",[4,19,20,28]],["有热爱，有创造","能把内心的火变成作品、事业或生活方式。",[1,5,17,29]],["有稳定，有积累","慢慢变强，慢慢拥有自己的底气。",[3,8,12,14]],["有智慧，有自由","看得清世界，也不被世界困住。",[7,21,22,24]]] }
+  ];
+
+  let current = 0;
+  let scores = Array(beasts.length).fill(0);
+
+  function show(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    // Gallery is only shown on the home page
+    document.getElementById('gallery').style.display = (id === 'home') ? '' : 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function startQuiz() {
+    current = 0;
+    scores = Array(beasts.length).fill(0);
+    show('quiz');
+    renderQuestion();
+  }
+
+  function restartQuiz() { startQuiz(); }
+
+  function renderQuestion() {
+    const item = questions[current];
+    const n = String(current + 1).padStart(2, '0');
+    document.getElementById('qCount').textContent = `${n} / ${questions.length}`;
+    document.getElementById('bar').style.width = `${(current / questions.length) * 100}%`;
+    document.getElementById('question').textContent = item.q;
+    const box = document.getElementById('options');
+    box.innerHTML = '';
+    item.a.forEach((op, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.innerHTML = `<span class="option-mark">${String.fromCharCode(65 + idx)}</span><span class="option-text"><b>${op[0]}</b><span>${op[1]}</span></span>`;
+      btn.onclick = () => choose(op[2]);
+      box.appendChild(btn);
+    });
+  }
+
+  function choose(ids) {
+    ids.forEach((id, index) => { scores[id] += 4 - index; });
+    current++;
+    if (current >= questions.length) {
+      document.getElementById('bar').style.width = '100%';
+      setTimeout(showResult, 200);
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function getBeastImage(name) {
+    return `assets/${encodeURIComponent(name)}.png`;
+  }
+
+  function showResult() {
+    let max = Math.max(...scores);
+    let candidates = scores.map((v, i) => v === max ? i : -1).filter(i => i >= 0);
+    let idx = candidates[Math.floor(Math.random() * candidates.length)];
+    const b = beasts[idx];
+    const card = document.getElementById('resultCard');
+    card.style.setProperty('--result-top', b.top);
+    card.style.setProperty('--result-bot', b.bot);
+    card.style.setProperty('--result-glow', b.glow);
+    const image = document.getElementById('resultImage');
+    image.src = getBeastImage(b.name);
+    image.alt = b.name;
+    document.getElementById('resultName').textContent = b.name;
+    document.getElementById('resultOrigin').textContent = b.origin;
+    document.getElementById('resultPowerBanner').textContent = b.power;
+    document.getElementById('resultStory').textContent = b.story;
+    document.getElementById('resultMetaphor').textContent = b.metaphor;
+    document.getElementById('resultPower').textContent = b.power;
+    document.getElementById('resultGuide').textContent = b.guide;
+    document.getElementById('resultShadow').textContent = b.shadow;
+    show('result');
+  }
+
+  function scrollToGallery() {
+    show('home');
+    setTimeout(() => {
+      document.getElementById('gallery').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
+  function renderGallery() {
+    const box = document.getElementById('beastList');
+    box.innerHTML = '';
+    beasts.forEach(b => {
+      const div = document.createElement('div');
+      div.className = 'mini-beast';
+      div.innerHTML = `<div class="mini-image"><img src="${getBeastImage(b.name)}" alt="${b.name}" loading="lazy"></div><b>${b.name}</b><span>${b.power}</span>`;
+      box.appendChild(div);
+    });
+  }
+
+  renderGallery();
+</script>
+</body>
+</html>
